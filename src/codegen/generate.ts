@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   assertValidServerName,
@@ -123,7 +123,34 @@ export async function generateServerModules(
   return files;
 }
 
-/** Writes files under outDir, refusing any path that would escape it. */
+/**
+ * Throws if root or any existing component between root and target (inclusive)
+ * is a symlink. Missing components are fine: they will be created as real
+ * directories.
+ */
+async function assertNoSymlinks(root: string, target: string): Promise<void> {
+  const rel = path.relative(root, target);
+  const parts = rel === "" ? [] : rel.split(path.sep);
+  let current = root;
+  for (let i = -1; i < parts.length; i++) {
+    if (i >= 0) current = path.join(current, parts[i]!);
+    let stat;
+    try {
+      stat = await lstat(current);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return;
+      throw err;
+    }
+    if (stat.isSymbolicLink()) {
+      throw new Error(`Refusing to write through symlink: ${JSON.stringify(current)}`);
+    }
+  }
+}
+
+/**
+ * Writes files under outDir, refusing any path that would escape it and
+ * refusing to write through any existing symlink (including outDir itself).
+ */
 export async function writeGeneratedFiles(
   files: GeneratedFile[],
   outDir: string,
@@ -136,8 +163,11 @@ export async function writeGeneratedFiles(
     }
     return { target, contents: file.contents };
   });
+  // Check everything before writing anything.
+  for (const { target } of targets) await assertNoSymlinks(root, target);
   for (const { target, contents } of targets) {
     await mkdir(path.dirname(target), { recursive: true });
+    await assertNoSymlinks(root, target);
     await writeFile(target, contents, "utf8");
   }
 }
