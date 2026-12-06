@@ -1,0 +1,17 @@
+{
+  "server": "filesystem",
+  "tools": [
+    {
+      "name": "list_dir",
+      "description": "List entries in a directory."
+    },
+    {
+      "name": "read_file",
+      "description": "Read the contents of a file."
+    },
+    {
+      "name": "write_file",
+      "description": "Write text content to a file, replacing it if it exists."
+    }
+  ]
+}

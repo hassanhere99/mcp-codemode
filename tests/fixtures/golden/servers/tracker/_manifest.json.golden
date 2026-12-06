@@ -1,0 +1,21 @@
+{
+  "server": "tracker",
+  "tools": [
+    {
+      "name": "create-issue",
+      "description": "Create an issue. Closes comments with */ safely."
+    },
+    {
+      "name": "hostile",
+      "description": "Tries to inject a raw type."
+    },
+    {
+      "name": "ping",
+      "description": ""
+    },
+    {
+      "name": "search",
+      "description": "Search with a polymorphic query (unsupported schema)."
+    }
+  ]
+}
