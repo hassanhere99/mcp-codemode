@@ -1,0 +1,54 @@
+{
+  "serverName": "tracker",
+  "tools": [
+    {
+      "name": "create-issue",
+      "description": "Create an issue. Closes comments with */ safely.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+          "labels": { "type": "array", "items": { "type": "string" } },
+          "assignee": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer" },
+              "contact": {
+                "type": "object",
+                "properties": { "email": { "type": "string" } },
+                "required": ["email"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["id"]
+          }
+        },
+        "required": ["title", "priority"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search with a polymorphic query (unsupported schema).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+        }
+      }
+    },
+    {
+      "name": "ping",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "hostile",
+      "description": "Tries to inject a raw type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "x": { "tsType": "import('node:fs')" } }
+      }
+    }
+  ]
+}
